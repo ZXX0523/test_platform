@@ -155,18 +155,18 @@ class Dm_Script():
     def UpdateUserOpenclasstime(self, choose_url, external_user, open_class_time):
         """更新用户开课时间"""
         mysql_conn = self._get_mysql_conn(choose_url, 'gubi')
-        # 查询用户最近的体验课批次
-        sql = "select esu.enrollment_id from experience_sign_up esu inner join enrollment e on esu.enrollment_id = e.id where user_id='{}' and esu.course_category_id=4 order by esu.id desc limit 1".format(external_user)
-        sql_result = mysql_conn.fetchone(sql)
+        # 查询用户最近的体验课批次（优化：去掉不必要的 JOIN enrollment）
+        sql = "SELECT enrollment_id FROM experience_sign_up WHERE user_id=%s AND course_category_id=4 ORDER BY id DESC LIMIT 1"
+        sql_result = mysql_conn.fetchone(sql, (external_user,))
         print(sql_result)
         if sql_result is None:
             return False, "修改失败，查询不到该学员的批次信息"
         
         enrollment_id = sql_result['enrollment_id']
-        # 更新开课时间
-        sql1 = "UPDATE enrollment SET open_course_time = '{}' WHERE id = '{}';".format(open_class_time, enrollment_id)
+        # 更新开课时间（使用参数化查询防止 SQL 注入）
+        sql1 = "UPDATE enrollment SET open_course_time = %s WHERE id = %s"
         try:
-            mysql_conn.execute(sql1)
+            mysql_conn.execute(sql1, (open_class_time, enrollment_id))
             # 清除Redis缓存
             redis_key = f"i61-eos-copilot:cache:pjx:getUserOpenCourseTimeList{external_user}_1"
             self._delete_redis_key(choose_url, redis_key)
@@ -414,7 +414,78 @@ class Dm_Script():
                 
             return True, "更新成功"
         except Exception as e:
-            return False, f"插入失败: {str(e)}"
+            print(f"更新课程完成状态异常: {str(e)}")
+            return False, f"执行异常: {str(e)}"
+
+    def delete_evaluation_signup(self, choose_url, unification_id, evaluation_code=None):
+        """
+        删除测评报名数据（软删除）
+        根据 unification_id 和 evaluation_code 将 is_deleted 字段更新为 1
+        :param choose_url: 环境标识
+        :param unification_id: 大用户ID
+        :param evaluation_code: 测评代码（可选，支持多个用英文逗号分隔，不填则删除该学员所有测评数据）
+        :return: (成功状态, 消息)
+        """
+        try:
+            mysql_conn = self._get_mysql_conn(choose_url, 'eos_basic')
+            
+            # 根据是否传入 evaluation_code 构建不同的 SQL
+            if evaluation_code:
+                # 处理多个测评代码（用英文逗号分隔）
+                code_list = [code.strip() for code in evaluation_code.split(',') if code.strip()]
+                
+                if not code_list:
+                    return False, "测评代码格式错误"
+                
+                # 删除指定测评代码的记录
+                placeholders = ','.join(['%s'] * len(code_list))
+                check_sql = f"""
+                    SELECT id, evaluation_code FROM edu.ol_new_evaluation_sign_up 
+                    WHERE unification_id = %s AND evaluation_code IN ({placeholders}) AND is_deleted = 0
+                """
+                result = mysql_conn.fetchall(check_sql, (unification_id, *code_list))
+                
+                if len(result) == 0:
+                    return False, f"未查询到该用户的测评报名记录（测评代码：{evaluation_code}）或记录已被删除"
+                
+                update_sql = f"""
+                    UPDATE edu.ol_new_evaluation_sign_up 
+                    SET is_deleted = 1, update_time = NOW()
+                    WHERE unification_id = %s AND evaluation_code IN ({placeholders}) AND is_deleted = 0
+                """
+                affected_rows = mysql_conn.execute(update_sql, (unification_id, *code_list))
+                
+                if len(code_list) == 1:
+                    message = f"成功删除 {affected_rows} 条测评报名记录（测评代码：{code_list[0]}）"
+                else:
+                    message = f"成功删除 {affected_rows} 条测评报名记录（测评代码：{', '.join(code_list)}）"
+            else:
+                # 删除该学员所有测评数据
+                check_sql = """
+                    SELECT id, evaluation_code FROM edu.ol_new_evaluation_sign_up 
+                    WHERE unification_id = %s AND is_deleted = 0
+                """
+                result = mysql_conn.fetchall(check_sql, (unification_id,))
+                
+                if len(result) == 0:
+                    return False, "未查询到该用户的任何测评报名记录或记录已全部被删除"
+                
+                update_sql = """
+                    UPDATE edu.ol_new_evaluation_sign_up 
+                    SET is_deleted = 1, update_time = NOW()
+                    WHERE unification_id = %s AND is_deleted = 0
+                """
+                affected_rows = mysql_conn.execute(update_sql, (unification_id,))
+                message = f"成功删除 {affected_rows} 条测评报名记录（该学员所有测评数据）"
+            
+            if affected_rows > 0:
+                return True, message
+            else:
+                return False, "删除失败，未影响任何记录"
+                
+        except Exception as e:
+            print(f"删除测评报名数据异常: {str(e)}")
+            return False, f"执行异常: {str(e)}"
 
     def update_go_pk_record(self, choose_url, user_id, win, lose):
         """
