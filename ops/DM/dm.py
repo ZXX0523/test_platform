@@ -269,3 +269,18 @@ def update_conversation_reply_time():
         res = {"msg": f"处理失败: {str(e)}", "code": 201, "data": None}
     print(json.dumps(res, ensure_ascii=False))
     return json.dumps(res, ensure_ascii=False)
+
+@dm_gubi.route('/py/delete_evaluation_signup')
+def delete_evaluation_signup():
+    env = flask.request.values.get('env')
+    unification_id = flask.request.values.get('unification_id')
+    evaluation_code = flask.request.values.get('evaluation_code')
+    try:
+        res = Dm_Script().delete_evaluation_signup(env, unification_id, evaluation_code)
+        print(res)
+    except KeyError as e:
+        res = {"msg": "处理失败", "code": 201, "data": str(e)}
+    except Exception as e:
+        res = {"msg": f"处理失败: {str(e)}", "code": 201, "data": None}
+    print(json.dumps(res, ensure_ascii=False))
+    return json.dumps(res, ensure_ascii=False)

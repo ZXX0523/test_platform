@@ -326,6 +326,24 @@ function UpdateConversationReplyTime() {
     sendRequest(`/dm_gubi/py/update_conversation_reply_time?${buildUrlParams(params)}`);
 }
 
+// 删除测评报名数据
+function DeleteEvaluationSignup() {
+    const unification_id = document.getElementById("evaluation_unification_id").value;
+    const evaluation_code = document.getElementById("evaluation_code").value.trim();
+    
+    // 构建参数，evaluation_code 为空时不传该参数
+    const params = {
+        env: getSelectedEnv(),
+        unification_id: unification_id
+    };
+    
+    if (evaluation_code) {
+        params.evaluation_code = evaluation_code;
+    }
+    
+    sendRequest(`/dm_gubi/py/delete_evaluation_signup?${buildUrlParams(params)}`);
+}
+
 /* ==================== UI交互函数 ==================== */
 
 // 切换更新模式：选择"更新数据"时展开可选字段区域

@@ -11,8 +11,6 @@
     <!-- 页面标题 -->
     <div class="page-header">
         <h1 class="page-title">北冥系统操作中心</h1>
-        <!-- <h1 style="color: #08A993;margin-left: 20px;">DM系统相关操作</h1> -->
-        <!-- <p class="page-desc">高效管理学员数据与系统会话</p> -->
     </div>
 
     <!-- 环境选择区域 -->
@@ -74,6 +72,7 @@
             <!-- 派培优分类 -->
             <div class="sub-tabs" data-category="ppy">
                 <div class="sub-tab-item active" data-tab="tab10">删除学员信息扩展字段</div>
+                <div class="sub-tab-item" data-tab="tab12">删除学员测评数据</div>
             </div>
             <!-- 学情分类 -->
             <div class="sub-tabs" data-category="learning">
@@ -86,7 +85,7 @@
     <!-- 表单1：更新学员开课日（样式统一） -->
 
 <div class="dm-gubi-page">
-    <div class="form-panel active" id="tab1">
+    <div class="form-panel" id="tab1">
         <form id="submitorder" onsubmit="event.preventDefault(); UpdateUserInfo();">
             <div class="form-grid">
                 <label class="form-label"><span class="red">*</span>咕比学员id</label>
@@ -201,7 +200,7 @@
     </div>
 
     <!-- 表单6：删除DM系统会话（样式统一） -->
-    <div class="form-panel" id="tab6">
+    <div class="form-panel active" id="tab6">
         <form id="submit_deleta_conversation" onsubmit="event.preventDefault(); DeleteConversation()">
             <div class="form-grid">
                 <label class="form-label"><span class="red">*</span>坐席的企微账号id</label>
@@ -603,7 +602,7 @@
                     <div class="multi-select-wrapper" id="field_multi_select">
                         <div class="multi-select-trigger" onclick="toggleMultiSelect('field_multi_select')">
                             <div class="multi-select-tags" id="field_selected_tags"></div>
-                            <span class="multi-select-placeholder">请选择字段</span>
+                            <span class="multi-select-placeholder">请选择字段（不选择则删除全部字段）</span>
                             <span class="multi-select-clear" onclick="event.stopPropagation(); clearMultiSelect('field_multi_select')">清除</span>
                             <span class="multi-select-arrow">▼</span>
                         </div>
@@ -671,6 +670,28 @@
                 <label class="form-label"></label>
                 <div class="form-control">
                     <button type="submit" class="el-button">确认更新</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- 表单12：删除测评报名数据 -->
+    <div class="form-panel" id="tab12">
+        <form id="delete_evaluation_signup" onsubmit="event.preventDefault(); DeleteEvaluationSignup()">
+            <div class="form-grid">
+                <label class="form-label"><span class="red">*</span>大用户ID</label>
+                <div class="form-control">
+                    <input id="evaluation_unification_id" name="unification_id" autocomplete="off" placeholder="请输入大用户ID(unification_id)" type="number"
+                           class="el-input__inner" required/>
+                </div>
+                <label class="form-label">测评代码<span class="tooltip"><span class="tooltip-text">多个用英文逗号分隔。不填则删除该学员所有测评数据</span></span></label>
+                <div class="form-control">
+                    <input id="evaluation_code" name="evaluation_code" autocomplete="off" placeholder="如:JSB21,JSB22（多个用逗号分隔，不填则删所有）"
+                           class="el-input__inner" style="width: 100%;"/>
+                </div>
+                <label class="form-label"></label>
+                <div class="form-control">
+                    <button type="submit" class="el-button">确认删除</button>
                 </div>
             </div>
         </form>
