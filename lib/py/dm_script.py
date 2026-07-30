@@ -394,7 +394,7 @@ class Dm_Script():
             sql_result1 = mysql_conn.fetchall(sql)
             if len(sql_result1) == 0:
                 print("没有查询到数据")
-                return False, "没有查询到学员的体验课数据"
+                return False, "没有查询到学员已开课的体验课数据"
             
             now_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             print(finished)
