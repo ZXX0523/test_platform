@@ -284,3 +284,18 @@ def delete_evaluation_signup():
         res = {"msg": f"处理失败: {str(e)}", "code": 201, "data": None}
     print(json.dumps(res, ensure_ascii=False))
     return json.dumps(res, ensure_ascii=False)
+
+@dm_gubi.route('/py/update_user_app_login_status')
+def update_user_app_login_status():
+    env = flask.request.values.get('env')
+    user_id = flask.request.values.get('user_id')
+    is_login = flask.request.values.get('is_login')
+    try:
+        res = Dm_Script().update_user_app_login_status(env, user_id, is_login)
+        print(res)
+    except KeyError as e:
+        res = {"msg": "处理失败", "code": 201, "data": str(e)}
+    except Exception as e:
+        res = {"msg": f"处理失败: {str(e)}", "code": 201, "data": None}
+    print(json.dumps(res, ensure_ascii=False))
+    return json.dumps(res, ensure_ascii=False)

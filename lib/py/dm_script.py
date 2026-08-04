@@ -603,6 +603,39 @@ class Dm_Script():
         except Exception as e:
             return False, f"更新失败: {str(e)}"
 
+    def update_user_app_login_status(self, choose_url, user_id, is_login):
+        """
+        更新用户APP登录状态
+        选择"是"：根据传入的用户id插入登录记录，gmt_create为当前时间
+        选择"否"：根据用户id删除登录记录
+        :param choose_url: 环境标识
+        :param user_id: 用户ID
+        :param is_login: 是否已登录APP (1=是, 0=否)
+        :return: (成功状态, 消息)
+        """
+        try:
+            if user_id is None or str(user_id).strip() == '':
+                return False, "请输入用户id"
+
+            mysql_conn = self._get_mysql_conn(choose_url, 'gubi')
+            now_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+            if str(is_login) == '1':
+                # 选择是：插入登录记录
+                sql = """INSERT INTO pjxlog.user_login_log 
+                    (user_id, login_source, ip, mobile_os, mobile_model, device_id, gmt_create, gmt_update) 
+                    VALUES ({}, 4, '10.200.5.194', 2, 'iPad Air 3', '00C6CC0CC55042CDA48ED96BBE70904E', '{}', '{}')""".format(
+                    user_id, now_time, now_time)
+                mysql_conn.execute(sql)
+                return True, f"用户 {user_id} 已插入APP登录记录"
+            else:
+                # 选择否：删除登录记录
+                sql = f"DELETE FROM pjxlog.user_login_log WHERE user_id = {user_id}"
+                mysql_conn.execute(sql)
+                return True, f"用户 {user_id} 的APP登录记录已删除"
+        except Exception as e:
+            return False, f"更新失败: {str(e)}"
+
     # ==================== 学情数据相关 ====================
 
     def clear_learning_situation_data(self, choose_url, student_id, node_types, phases=None):

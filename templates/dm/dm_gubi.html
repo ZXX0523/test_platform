@@ -68,6 +68,7 @@
                 <div class="sub-tab-item" data-tab="tab3">更新对弈数据</div>
                 <div class="sub-tab-item" data-tab="tab4">删除已约复盘数据</div>
                 <div class="sub-tab-item" data-tab="tab5">删除助力工具信息</div>
+                <div class="sub-tab-item" data-tab="tab13">更新学员APP登录状态</div>
             </div>
             <!-- 派培优分类 -->
             <div class="sub-tabs" data-category="ppy">
@@ -676,7 +677,7 @@
         </form>
     </div>
 
-    <!-- 表单12：删除测评报名数据 -->
+    <!-- 表单12：删除学员测评数据 -->
     <div class="form-panel" id="tab12">
         <form id="delete_evaluation_signup" onsubmit="event.preventDefault(); DeleteEvaluationSignup()">
             <div class="form-grid">
@@ -693,6 +694,30 @@
                 <label class="form-label"></label>
                 <div class="form-control">
                     <button type="submit" class="el-button">确认删除</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- 表单13：更新用户APP登录状态 -->
+    <div class="form-panel" id="tab13">
+        <form id="update_user_app_login_status" onsubmit="event.preventDefault(); UpdateUserAppLoginStatus()">
+            <div class="form-grid">
+                <label class="form-label"><span class="red">*</span>用户ID</label>
+                <div class="form-control">
+                    <input id="app_login_user_id" name="user_id" autocomplete="off" placeholder="请输入用户ID" type="number"
+                           class="el-input__inner" required/>
+                </div>
+                <label class="form-label"><span class="red">*</span>是否已登录APP</label>
+                <div class="form-control">
+                    <select id="app_login_status" class="custom-select">
+                        <option value="1">是</option>
+                        <option value="0">否</option>
+                    </select>
+                </div>
+                <label class="form-label"></label>
+                <div class="form-control">
+                    <button type="submit" class="el-button">确认更新</button>
                 </div>
             </div>
         </form>

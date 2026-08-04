@@ -91,6 +91,16 @@ function FinishedStatus() {
     sendRequest(`/dm_gubi/py/update_course_finished_status?${buildUrlParams(params)}`);
 }
 
+// 更新用户APP登录状态
+function UpdateUserAppLoginStatus() {
+    const params = {
+        env: getSelectedEnv(),
+        user_id: document.getElementById("app_login_user_id").value,
+        is_login: document.getElementById('app_login_status').value
+    };
+    sendRequest(`/dm_gubi/py/update_user_app_login_status?${buildUrlParams(params)}`);
+}
+
 // 删除会话记录（支持同步清理微信数据）
 function DeleteConversation() {
     const params = {
