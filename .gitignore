@@ -25,6 +25,9 @@ ENV/
 *.log
 logs/
 
+# Debug
+.dbg/
+
 # OS
 .DS_Store
 Thumbs.db
