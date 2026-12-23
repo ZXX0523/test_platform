@@ -1,22 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <title>获取验证码</title>
+    <link type="text/css" rel="stylesheet" href="/static/css/ai_css.css">
     <script type="application/javascript" src="/static/js/icodesms.js"></script>
 </head>
 <body>
-<h1 style="color: #08A993">豌豆查询验证码</h1>
-<br>
-<div id="choose_env"><label for="choose_url1">选择获取验证码环境：</label>
-    <input id="choose_url1" type="radio" name="choose_url" value="test" checked/>UAT环境
-    <!-- <input id="choose_url2" type="radio" name="choose_url" value="pro"/>生产环境 -->
+<div class="page-loading-mask" id="pageMask"><div class="spinner"></div></div>
+
+<div class="page-header">
+    <h1 class="page-title">豌豆查询验证码</h1>
+    <p class="page-desc">按手机号查询最近一次下发的验证码</p>
 </div>
-<br>
-<input type="search" id="phone" type="number" name="phone" value="" placeholder="请输入手机号" style="height:25px;"/>
-<button id="selectSms" name="selectSms" type="submit" value="查询验证码" onClick="getSms()">查询验证码</button>
-<br>
-<p>请求结果：</p>
-<div id="result" style="width: 500px;height:200px;"></div>
+
+<div class="env-card">
+    <div class="env-title"><span class="red">*</span>选择获取验证码环境</div>
+    <div class="el-radio-group" id="choose_env">
+        <label class="el-radio-button el-radio-button--small is-active">
+            <input type="radio" class="el-radio-button__orig-radio" name="choose_url" value="test" checked>
+            <span class="el-radio-button__inner">UAT环境</span>
+        </label>
+    </div>
+</div>
+
+<div class="form-panel">
+    <div class="form-grid">
+        <label class="form-label" for="phone"><span class="red">*</span>手机号</label>
+        <div class="form-control">
+            <input class="el-input__inner" type="text" inputmode="numeric" id="phone" name="phone"
+                   maxlength="11" placeholder="请输入11位手机号" oninput="limitPhone(this)">
+            <span class="field-error" id="phoneError" style="display:none;">请输入11位手机号</span>
+        </div>
+    </div>
+    <div class="form-grid">
+        <span class="form-label"></span>
+        <div class="form-control">
+            <button id="selectSms" class="el-button" type="button" onclick="getSms()">查询验证码</button>
+        </div>
+    </div>
+</div>
+
+<div class="result-section">
+    <div class="result-header"><span class="result-title">请求结果</span></div>
+    <div id="result">等待查询</div>
+</div>
 </body>
 </html>
