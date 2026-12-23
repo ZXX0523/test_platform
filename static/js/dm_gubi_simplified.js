@@ -52,75 +52,118 @@ function getCurrentDate() {
 /* ==================== 业务功能函数 ==================== */
 
 // 更新PK战绩（胜/负场次）
-function PkRecord() {
+async function PkRecord() {
     const params = {
-        env: getSelectedEnv(),
         user_id: document.getElementById("user_id_pk").value,
         win: document.getElementById('win_num').value,
         lose: document.getElementById('lose_num').value
     };
-    sendRequest(`/dm_gubi/py/update_go_pk_record?${buildUrlParams(params)}`);
+
+    try {
+        await dmApi.get('/dm_gubi/py/update_go_pk_record', params, {
+            loadingText: '正在更新PK战绩...'
+        });
+    } catch (error) {
+        console.error('更新失败:', error);
+    }
 }
 
 // 删除复习记录
-function DeleteReviewRecord() {
+async function DeleteReviewRecord() {
     const params = {
-        env: getSelectedEnv(),
         user_id: document.getElementById("review_gubi_id").value
     };
-    sendRequest(`/dm_gubi/py/delete_review_record?${buildUrlParams(params)}`);
+
+    try {
+        await dmApi.get('/dm_gubi/py/delete_review_record', params, {
+            loadingText: '正在删除复盘记录...'
+        });
+    } catch (error) {
+        console.error('删除失败:', error);
+    }
 }
 
 // 删除助力工具用户信息
-function DeleteHelpUtilUserinfo() {
+async function DeleteHelpUtilUserinfo() {
     const params = {
-        env: getSelectedEnv(),
         user_id: document.getElementById("help_gubi_id").value
     };
-    sendRequest(`/dm_gubi/py/delete_help_util_userinfo?${buildUrlParams(params)}`);
+
+    try {
+        await dmApi.get('/dm_gubi/py/delete_help_util_userinfo', params, {
+            loadingText: '正在删除助力工具信息...'
+        });
+    } catch (error) {
+        console.error('删除失败:', error);
+    }
 }
 
 // 更新课程完成状态
-function FinishedStatus() {
+async function FinishedStatus() {
     const params = {
-        env: getSelectedEnv(),
         user_id: document.getElementById("gubi_id").value,
         finished: document.getElementById('finished_status').value,
         finished_2: document.getElementById('finished_status_2').value
     };
-    sendRequest(`/dm_gubi/py/update_course_finished_status?${buildUrlParams(params)}`);
+
+    try {
+        await dmApi.get('/dm_gubi/py/update_course_finished_status', params, {
+            loadingText: '正在更新完课状态...'
+        });
+    } catch (error) {
+        console.error('更新失败:', error);
+    }
 }
 
 // 更新用户APP登录状态
-function UpdateUserAppLoginStatus() {
+async function UpdateUserAppLoginStatus() {
     const params = {
-        env: getSelectedEnv(),
         user_id: document.getElementById("app_login_user_id").value,
         is_login: document.getElementById('app_login_status').value
     };
-    sendRequest(`/dm_gubi/py/update_user_app_login_status?${buildUrlParams(params)}`);
+
+    try {
+        await dmApi.get('/dm_gubi/py/update_user_app_login_status', params, {
+            loadingText: '正在更新APP登录状态...'
+        });
+    } catch (error) {
+        console.error('更新失败:', error);
+    }
 }
 
 // 删除会话记录（支持同步清理微信数据）
-function DeleteConversation() {
+async function DeleteConversation() {
     const params = {
-        env: getSelectedEnv(),
         seat_wechatid: document.getElementById("seat_wechatid").value,
         user_wechatname: document.getElementById("user_wechatname").value,
         subject_id: document.getElementById('courseType').value,
         clear_wechat_data: document.getElementById('clear_wechat_data').value
     };
-    sendRequest(`/dm_gubi/py/delete_conversation?${buildUrlParams(params)}`);
+
+    try {
+        await dmApi.get('/dm_gubi/py/delete_conversation', params, {
+            loadingText: '正在删除会话...'
+        });
+    } catch (error) {
+        console.error('删除失败:', error);
+    }
 }
 
 // 更新用户开课时间
-function UpdateUserInfo() {
+async function UpdateUserInfo() {
     const params = {
-        choose_env: getSelectedEnv(),
+        choose_env: dmApi.getEnv(),
         userid: document.getElementById("userid").value,
         opencourseday: document.getElementById("opencourseday").value
     };
-    sendRequest(`/dm_gubi/py/update_user_openclasstime?${buildUrlParams(params)}`);
+
+    try {
+        await dmApi.get('/dm_gubi/py/update_user_openclasstime', params, {
+            loadingText: '正在更新开课时间...'
+        });
+    } catch (error) {
+        console.error('更新失败:', error);
+    }
 }
 
 // 切换聊天数据输入框显示
